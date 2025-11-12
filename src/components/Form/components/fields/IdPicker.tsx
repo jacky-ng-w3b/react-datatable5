@@ -98,9 +98,9 @@ export const IdPicker = ({
   // Current value for combobox (array format)
   const currentValue = isMultiple
     ? currentIds.filter((id) => id != null && id !== '')
-    : currentId
-    ? [currentId]
-    : [];
+    : currentId != null
+      ? [currentId]
+      : [];
 
   // Query for search results (async loading)
   const query = useQuery({
@@ -174,7 +174,7 @@ export const IdPicker = ({
         return data;
       }
 
-      if (!queryId && (!queryIds || queryIds.length === 0)) {
+      if (queryId == null && (!queryIds || queryIds.length === 0)) {
         return { data: [] };
       }
 
@@ -206,7 +206,7 @@ export const IdPicker = ({
     },
     enabled: isMultiple
       ? Array.isArray(currentIds) && currentIds.length > 0
-      : !!currentId,
+      : currentId != null,
   });
 
   const { isLoading, isFetching, data, isPending, isError } = query;
@@ -215,9 +215,10 @@ export const IdPicker = ({
   // Transform data for combobox collection
   const comboboxItems = useMemo(() => {
     return dataList.map((item: RecordType) => ({
-      label: !!renderDisplay === true
-        ? String(renderDisplay(item))
-        : String(item[display_column] ?? ''),
+      label:
+        !!renderDisplay === true
+          ? String(renderDisplay(item))
+          : String(item[display_column] ?? ''),
       value: String(item[column_ref]),
       raw: item,
     }));
@@ -234,9 +235,10 @@ export const IdPicker = ({
     filter: contains,
   });
 
-
   // Handle input value change (search)
-  const handleInputValueChange = (details: Combobox.InputValueChangeDetails) => {
+  const handleInputValueChange = (
+    details: Combobox.InputValueChangeDetails
+  ) => {
     setSearchText(details.inputValue);
     // Filter will be applied after data is fetched
   };
@@ -334,9 +336,7 @@ export const IdPicker = ({
             }
           />
           <Combobox.IndicatorGroup>
-            {(isFetching || isLoading || isPending) && (
-              <Spinner size="xs" />
-            )}
+            {(isFetching || isLoading || isPending) && <Spinner size="xs" />}
             {isError && (
               <Icon color="fg.error">
                 <BiError />
@@ -380,9 +380,7 @@ export const IdPicker = ({
                 <>
                   {collection.items.map((item) => (
                     <Combobox.Item key={item.value} item={item}>
-                      <Combobox.ItemText>
-                        {item.label}
-                      </Combobox.ItemText>
+                      <Combobox.ItemText>{item.label}</Combobox.ItemText>
                       <Combobox.ItemIndicator />
                     </Combobox.Item>
                   ))}
